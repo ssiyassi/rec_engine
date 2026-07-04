@@ -1,4 +1,9 @@
+import os
 from pathlib import Path
+
+# Keep linear algebra thread usage low on constrained environments.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import pandas as pd
 
@@ -40,13 +45,19 @@ class DashboardService:
         hour_start=None,
         hour_end=None,
     ) -> pd.DataFrame:
-        filtered = self.order_items.copy()
+        filtered = self.order_items
 
         if department:
-            filtered = filtered[filtered["department"].astype(str).str.lower() == department.strip().lower()]
+            filtered = filtered[
+                filtered["department"].fillna("").astype(str).str.lower()
+                == department.strip().lower()
+            ]
 
         if aisle:
-            filtered = filtered[filtered["aisle"].astype(str).str.lower() == aisle.strip().lower()]
+            filtered = filtered[
+                filtered["aisle"].fillna("").astype(str).str.lower()
+                == aisle.strip().lower()
+            ]
 
         if day:
             day_map = {
